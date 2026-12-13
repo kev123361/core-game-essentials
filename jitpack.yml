@@ -1,0 +1,4 @@
+jdk:
+  - openjdk21
+install:
+  - ./gradlew :platform-core:publishToMavenLocal :platform-gdx:publishToMavenLocal :platform-desktop:publishToMavenLocal :platform-steam:publishToMavenLocal :platform-testkit:publishToMavenLocal

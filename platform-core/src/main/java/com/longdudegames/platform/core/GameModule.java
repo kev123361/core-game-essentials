@@ -8,4 +8,15 @@ public interface GameModule {
 
   /** Human-readable title displayed in the window title bar and menus. */
   String displayName();
+
+  /** Studio name used for OS user-data folders (defaults to Long Dude Games). */
+  default String studioName() {
+    return PlatformInfo.DEFAULT_STUDIO_NAME;
+  }
+
+  /**
+   * Registers game-specific settings, save sections, registries, strings, and screens with the
+   * platform during startup.
+   */
+  default void register(PlatformContext context) {}
 }

@@ -34,6 +34,13 @@ jobs:
       - name: Build and check
         run: ./gradlew check --stacktrace
 
+      - name: LWJGL3 smoke test (Linux xvfb + Mesa)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :sample-game:desktop:run --args="--smoke-test --data-dir /tmp/cge-ci-smoke"
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

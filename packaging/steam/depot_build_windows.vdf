@@ -1,0 +1,13 @@
+"DepotBuild"
+{
+  "DepotID" "REPLACE_WITH_WINDOWS_DEPOT_ID"
+  "ContentRoot" "content/winX64/"
+  "FileMapping"
+  {
+    "LocalPath" "*"
+    "DepotPath" "."
+    "recursive" "1"
+  }
+  "FileExclusion" "*.pdb"
+  "FileExclusion" "steam_appid.txt"
+}

@@ -10,6 +10,7 @@ junit = "5.13.4"
 assertj = "3.27.5"
 mockito = "5.18.0"
 spotless = "8.12.0"
+construo = "2.4.0"
 
 [libraries]
 gdx-core = { module = "com.badlogicgames.gdx:gdx", version.ref = "gdx" }
@@ -42,3 +43,4 @@ mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.
 
 [plugins]
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+construo = { id = "io.github.fourlastor.construo", version.ref = "construo" }

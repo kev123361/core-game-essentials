@@ -22,3 +22,5 @@ steam_appid.txt
 *.log
 hs_err_pid*.log
 replay_pid*.log
+packaging/steam/content/
+packaging/steam/output/

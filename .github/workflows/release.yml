@@ -1,0 +1,56 @@
+name: Release Packaging
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package Linux x64 & Windows x64
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run checks
+        run: ./gradlew check --stacktrace
+
+      - name: Package Linux x64 & Windows x64 via Construo
+        run: ./gradlew :sample-game:desktop:packageLinuxX64 :sample-game:desktop:packageWinX64 --stacktrace
+
+      - name: Smoke test packaged Linux x64 bundle
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri unzip
+          mkdir -p /tmp/cge-pkg-test
+          unzip -q sample-game/desktop/build/construo/dist/*linux*.zip -d /tmp/cge-pkg-test
+          BIN=$(find /tmp/cge-pkg-test -type f -name "sample-game" | head -n 1)
+          chmod +x "$BIN"
+          xvfb-run -a -s "-screen 0 1280x720x24" "$BIN" --smoke-test --data-dir /tmp/cge-pkg-data
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-game-packages
+          path: sample-game/desktop/build/construo/dist/*.zip
+
+      - name: Attach packages to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sample-game/desktop/build/construo/dist/*.zip

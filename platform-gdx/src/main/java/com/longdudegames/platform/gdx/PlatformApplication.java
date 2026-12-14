@@ -24,6 +24,10 @@ import com.longdudegames.platform.core.settings.PlatformSettings;
 import com.longdudegames.platform.core.settings.SettingsLoadResult;
 import com.longdudegames.platform.core.settings.SettingsStore;
 import com.longdudegames.platform.gdx.asset.AssetService;
+import com.longdudegames.platform.gdx.audio.AudioService;
+import com.longdudegames.platform.gdx.audio.MusicPlayer;
+import com.longdudegames.platform.gdx.display.DisplayService;
+import com.longdudegames.platform.gdx.display.GdxDisplayBackend;
 import com.longdudegames.platform.gdx.screen.PlatformScreen;
 import com.longdudegames.platform.gdx.screen.ScreenManager;
 import java.io.IOException;
@@ -64,6 +68,9 @@ public class PlatformApplication extends ApplicationAdapter {
   private SaveQueue saveQueue;
   private ScreenManager screenManager;
   private AssetService assetService;
+  private DisplayService displayService;
+  private AudioService audioService;
+  private MusicPlayer musicPlayer;
 
   private SettingsLoadResult settingsLoadResult;
   private SaveLoadResult profileLoadResult;
@@ -144,6 +151,18 @@ public class PlatformApplication extends ApplicationAdapter {
     return assetService;
   }
 
+  public DisplayService displayService() {
+    return displayService;
+  }
+
+  public AudioService audioService() {
+    return audioService;
+  }
+
+  public MusicPlayer musicPlayer() {
+    return musicPlayer;
+  }
+
   public SettingsLoadResult settingsLoadResult() {
     return settingsLoadResult;
   }
@@ -171,6 +190,11 @@ public class PlatformApplication extends ApplicationAdapter {
     saveQueue = new SaveQueue(mainThread, eventBus);
     screenManager = new ScreenManager(eventBus);
     assetService = new AssetService();
+    displayService =
+        new DisplayService(
+            settingsStore, new GdxDisplayBackend(), clock, platformServices.isSteamDeck());
+    audioService = new AudioService();
+    musicPlayer = new MusicPlayer(audioService);
 
     services.register(PlatformServices.class, platformServices);
     services.register(CloudStorage.class, platformServices.cloud());
@@ -180,6 +204,9 @@ public class PlatformApplication extends ApplicationAdapter {
     services.register(SaveQueue.class, saveQueue);
     services.register(ScreenManager.class, screenManager);
     services.register(AssetService.class, assetService);
+    services.register(DisplayService.class, displayService);
+    services.register(AudioService.class, audioService);
+    services.register(MusicPlayer.class, musicPlayer);
 
     context =
         new PlatformContext(
@@ -191,6 +218,8 @@ public class PlatformApplication extends ApplicationAdapter {
 
     settingsLoadResult = settingsStore.load();
     LOG.info("Settings load outcome: {}", settingsLoadResult);
+
+    audioService.bindSettings(settingsStore, eventBus);
 
     profileLoadResult = profileStore.load();
     LOG.info("Profile load outcome: {}", profileLoadResult.status());
@@ -205,9 +234,7 @@ public class PlatformApplication extends ApplicationAdapter {
     }
   }
 
-  /**
-   * Hook for subclasses to wire extra services (audio, display, input) before module registration.
-   */
+  /** Hook for subclasses to wire extra services (input, etc.) before module registration. */
   protected void onRegisterServices(PlatformContext context) {}
 
   @Override
@@ -223,6 +250,12 @@ public class PlatformApplication extends ApplicationAdapter {
       } catch (IOException e) {
         LOG.warn("Debounced settings save failed", e);
       }
+    }
+    if (displayService != null) {
+      displayService.tick();
+    }
+    if (musicPlayer != null) {
+      musicPlayer.update(delta);
     }
 
     onFrameUpdate(delta);
@@ -249,6 +282,20 @@ public class PlatformApplication extends ApplicationAdapter {
   protected void onFrameUpdate(float deltaSeconds) {}
 
   @Override
+  public void pause() {
+    if (audioService != null) {
+      audioService.setFocused(false);
+    }
+  }
+
+  @Override
+  public void resume() {
+    if (audioService != null) {
+      audioService.setFocused(true);
+    }
+  }
+
+  @Override
   public void resize(int width, int height) {
     if (screenManager != null) {
       screenManager.resize(width, height);
@@ -270,6 +317,12 @@ public class PlatformApplication extends ApplicationAdapter {
       return;
     }
     LOG.info("Shutting down {}...", gameModule.id());
+    if (musicPlayer != null) {
+      musicPlayer.stop();
+    }
+    if (audioService != null) {
+      audioService.stopAllLoops();
+    }
     if (settingsStore != null) {
       try {
         settingsStore.flush();

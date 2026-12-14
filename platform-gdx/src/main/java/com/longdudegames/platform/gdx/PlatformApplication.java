@@ -28,8 +28,10 @@ import com.longdudegames.platform.gdx.audio.AudioService;
 import com.longdudegames.platform.gdx.audio.MusicPlayer;
 import com.longdudegames.platform.gdx.display.DisplayService;
 import com.longdudegames.platform.gdx.display.GdxDisplayBackend;
+import com.longdudegames.platform.gdx.input.InputService;
 import com.longdudegames.platform.gdx.screen.PlatformScreen;
 import com.longdudegames.platform.gdx.screen.ScreenManager;
+import com.longdudegames.platform.gdx.ui.PlatformSkin;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
@@ -71,6 +73,8 @@ public class PlatformApplication extends ApplicationAdapter {
   private DisplayService displayService;
   private AudioService audioService;
   private MusicPlayer musicPlayer;
+  private InputService inputService;
+  private PlatformSkin platformSkin;
 
   private SettingsLoadResult settingsLoadResult;
   private SaveLoadResult profileLoadResult;
@@ -163,6 +167,14 @@ public class PlatformApplication extends ApplicationAdapter {
     return musicPlayer;
   }
 
+  public InputService inputService() {
+    return inputService;
+  }
+
+  public PlatformSkin platformSkin() {
+    return platformSkin;
+  }
+
   public SettingsLoadResult settingsLoadResult() {
     return settingsLoadResult;
   }
@@ -195,6 +207,7 @@ public class PlatformApplication extends ApplicationAdapter {
             settingsStore, new GdxDisplayBackend(), clock, platformServices.isSteamDeck());
     audioService = new AudioService();
     musicPlayer = new MusicPlayer(audioService);
+    inputService = new InputService(settingsStore, eventBus, platformServices);
 
     services.register(PlatformServices.class, platformServices);
     services.register(CloudStorage.class, platformServices.cloud());
@@ -207,6 +220,7 @@ public class PlatformApplication extends ApplicationAdapter {
     services.register(DisplayService.class, displayService);
     services.register(AudioService.class, audioService);
     services.register(MusicPlayer.class, musicPlayer);
+    services.register(InputService.class, inputService);
 
     context =
         new PlatformContext(
@@ -220,6 +234,14 @@ public class PlatformApplication extends ApplicationAdapter {
     LOG.info("Settings load outcome: {}", settingsLoadResult);
 
     audioService.bindSettings(settingsStore, eventBus);
+    inputService.attachControllers();
+
+    if (Gdx.graphics != null) {
+      float uiScale =
+          displayService.effectiveUiScale(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+      platformSkin = new PlatformSkin(uiScale);
+      services.register(PlatformSkin.class, platformSkin);
+    }
 
     profileLoadResult = profileStore.load();
     LOG.info("Profile load outcome: {}", profileLoadResult.status());
@@ -234,7 +256,7 @@ public class PlatformApplication extends ApplicationAdapter {
     }
   }
 
-  /** Hook for subclasses to wire extra services (input, etc.) before module registration. */
+  /** Hook for subclasses to wire extra services before module registration. */
   protected void onRegisterServices(PlatformContext context) {}
 
   @Override
@@ -256,6 +278,9 @@ public class PlatformApplication extends ApplicationAdapter {
     }
     if (musicPlayer != null) {
       musicPlayer.update(delta);
+    }
+    if (inputService != null && screenManager != null) {
+      inputService.update(delta, screenManager.activeInputContext());
     }
 
     onFrameUpdate(delta);
@@ -317,6 +342,9 @@ public class PlatformApplication extends ApplicationAdapter {
       return;
     }
     LOG.info("Shutting down {}...", gameModule.id());
+    if (inputService != null) {
+      inputService.detachControllers();
+    }
     if (musicPlayer != null) {
       musicPlayer.stop();
     }
@@ -341,6 +369,13 @@ public class PlatformApplication extends ApplicationAdapter {
         screenManager.disposeAll();
       } catch (Exception e) {
         LOG.warn("Error disposing screens during shutdown", e);
+      }
+    }
+    if (platformSkin != null) {
+      try {
+        platformSkin.dispose();
+      } catch (Exception e) {
+        LOG.warn("Error disposing skin during shutdown", e);
       }
     }
     if (assetService != null) {

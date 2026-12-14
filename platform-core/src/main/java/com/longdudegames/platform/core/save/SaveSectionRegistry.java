@@ -1,5 +1,6 @@
 package com.longdudegames.platform.core.save;
 
+import com.longdudegames.platform.core.Service;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -8,7 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /** Registry of {@link SaveSection} definitions owned by the platform, game, or mods. */
-public final class SaveSectionRegistry {
+public final class SaveSectionRegistry implements Service {
   private final Map<String, SaveSection<?>> sections = new LinkedHashMap<>();
 
   public <T> void register(SaveSection<T> section) {

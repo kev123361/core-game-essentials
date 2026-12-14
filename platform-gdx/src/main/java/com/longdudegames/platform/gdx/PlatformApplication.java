@@ -212,6 +212,7 @@ public class PlatformApplication extends ApplicationAdapter {
     services.register(PlatformServices.class, platformServices);
     services.register(CloudStorage.class, platformServices.cloud());
     services.register(SettingsStore.class, settingsStore);
+    services.register(SaveSectionRegistry.class, saveSections);
     services.register(ProfileStore.class, profileStore);
     services.register(SlotStore.class, slotStore);
     services.register(SaveQueue.class, saveQueue);
@@ -242,6 +243,18 @@ public class PlatformApplication extends ApplicationAdapter {
       platformSkin = new PlatformSkin(uiScale);
       services.register(PlatformSkin.class, platformSkin);
     }
+
+    eventBus.subscribe(
+        com.longdudegames.platform.gdx.input.ControllerDisconnectedEvent.class,
+        ev -> {
+          if (platformSkin != null
+              && screenManager.activeInputContext()
+                  == com.longdudegames.platform.gdx.input.InputContext.GAMEPLAY) {
+            screenManager.pushModal(
+                new com.longdudegames.platform.gdx.ui.screen.ControllerDisconnectedScreen(
+                    context, ev.controllerName()));
+          }
+        });
 
     profileLoadResult = profileStore.load();
     LOG.info("Profile load outcome: {}", profileLoadResult.status());

@@ -170,14 +170,11 @@ public final class PlatformSkin implements Service, Disposable {
 
   @Override
   public void dispose() {
-    for (BitmapFont font : ownedFonts) {
-      font.dispose();
-    }
     ownedFonts.clear();
+    skin.dispose();
     for (Texture texture : ownedTextures) {
       texture.dispose();
     }
     ownedTextures.clear();
-    skin.dispose();
   }
 }

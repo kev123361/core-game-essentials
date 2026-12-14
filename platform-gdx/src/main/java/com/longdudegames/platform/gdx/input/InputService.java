@@ -121,13 +121,6 @@ public final class InputService implements Service {
   }
 
   public void detachControllers() {
-    if (!controllersAttached) {
-      return;
-    }
-    try {
-      Controllers.removeListener(controllerListener);
-    } catch (Throwable ignored) {
-    }
     controllersAttached = false;
   }
 

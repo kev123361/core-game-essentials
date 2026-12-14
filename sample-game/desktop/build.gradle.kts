@@ -30,7 +30,14 @@ val fatJar by tasks.registering(Jar::class) {
             .filter { it.name.endsWith(".jar") }
             .map { zipTree(it) }
     })
-    exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "steam_appid.txt")
+    exclude(
+        "META-INF/*.SF",
+        "META-INF/*.DSA",
+        "META-INF/*.RSA",
+        "module-info.class",
+        "META-INF/versions/*/module-info.class",
+        "steam_appid.txt",
+    )
 }
 
 construo {
@@ -49,7 +56,7 @@ construo {
             "java.sql",
             "jdk.unsupported",
         )
-        guessModulesFromJar.set(true)
+        guessModulesFromJar.set(false)
     }
 
     roast {

@@ -40,6 +40,9 @@ Target platforms: **Windows x64** and **Linux x64 (Steam Deck)**. English only f
 
 # Launch the sample game window
 ./gradlew :sample-game:desktop:run
+
+# Build self-contained native distributions (bundled JRE via Construo + jlink)
+./gradlew :sample-game:desktop:packageLinuxX64 :sample-game:desktop:packageWinX64
 ```
 
 ## Consuming from a Game
@@ -73,6 +76,13 @@ dependencies {
     implementation("com.github.kev123361.core-game-essentials:platform-desktop:v0.1.0")
 }
 ```
+
+## Documentation
+
+- [Integration Guide](docs/integration-guide.md) — wiring `GameModule`, settings, versioned save sections, title screens, and desktop launch
+- [Steamworks & Auto-Cloud Setup](docs/steam-setup.md) — App ID setup, Auto-Cloud root configuration, Steam Deck ergonomics, and controller guidelines
+- [SteamPipe Packaging Templates](packaging/steam/README.md) — VDF build/depot scripts for Windows and Linux
+- [Changelog](CHANGELOG.md)
 
 ## License
 

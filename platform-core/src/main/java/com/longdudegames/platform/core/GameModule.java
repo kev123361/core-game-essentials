@@ -14,6 +14,18 @@ public interface GameModule {
     return PlatformInfo.DEFAULT_STUDIO_NAME;
   }
 
+  /** Semantic version of the game written into save envelopes and crash reports. */
+  default String version() {
+    return "0.1.0";
+  }
+
+  /**
+   * Whether saves written by this game should be gzip-compressed (false in dev, true in release).
+   */
+  default boolean compressSaves() {
+    return false;
+  }
+
   /**
    * Registers game-specific settings, save sections, registries, strings, and screens with the
    * platform during startup.

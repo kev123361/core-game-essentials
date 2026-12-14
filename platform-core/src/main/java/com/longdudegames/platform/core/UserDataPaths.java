@@ -36,7 +36,7 @@ public record UserDataPaths(Path configDir, Path dataDir, Path savesDir, Path lo
   }
 
   public Path profileFile() {
-    return dataDir.resolve("profile.json");
+    return dataDir.resolve("profile.sav");
   }
 
   /** Creates all resolved directories if they do not already exist. */

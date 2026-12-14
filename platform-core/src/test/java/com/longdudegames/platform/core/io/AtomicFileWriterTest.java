@@ -116,7 +116,9 @@ class AtomicFileWriterTest {
           @Override
           public void syncDirectory(Path dir) throws IOException {
             dirSyncCalls.incrementAndGet();
-            super.syncDirectory(dir);
+            if (OperatingSystem.detect() == OperatingSystem.LINUX) {
+              super.syncDirectory(dir);
+            }
           }
         };
 

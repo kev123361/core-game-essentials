@@ -1,0 +1,39 @@
+CGE1 sha256:24eae7bb66d658f8ef500829fc058d3d4486cdd8ad855c64e52c6f7a5967b30a
+{
+  "envelopeSchema": 1,
+  "gameId": "hexalite",
+  "gameVersion": "0.1.0",
+  "savedAt": "2026-12-13T12:00:00Z",
+  "playtimeSeconds": 1234,
+  "summary": "Golden v1 run",
+  "mods": [
+    {
+      "id": "base",
+      "version": "0.1.0"
+    },
+    {
+      "id": "extra_cards",
+      "version": "1.0.0"
+    }
+  ],
+  "sections": {
+    "game.run": {
+      "version": 1,
+      "data": {
+        "turn": 7,
+        "gold": 42,
+        "leaderName": "Astra"
+      }
+    },
+    "extra_cards.state": {
+      "version": 1,
+      "data": {
+        "bonusDrawn": 3,
+        "tags": [
+          "alpha",
+          "beta"
+        ]
+      }
+    }
+  }
+}

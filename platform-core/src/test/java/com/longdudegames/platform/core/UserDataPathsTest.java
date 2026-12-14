@@ -33,7 +33,7 @@ class UserDataPathsTest {
     assertThat(paths.savesDir())
         .isEqualTo(Path.of("/win/AppData/Roaming/Long Dude Games/hexalite/saves"));
     assertThat(paths.profileFile())
-        .isEqualTo(Path.of("/win/AppData/Roaming/Long Dude Games/hexalite/profile.json"));
+        .isEqualTo(Path.of("/win/AppData/Roaming/Long Dude Games/hexalite/profile.sav"));
   }
 
   @Test
